@@ -1,0 +1,40 @@
+flowchart TB
+  classDef ui fill:#BBDEFB,stroke:#1565C0,stroke-width:2px,color:#0D3B66
+  classDef api fill:#FFE0B2,stroke:#EF6C00,stroke-width:2px,color:#5A3300
+  classDef sync fill:#E1BEE7,stroke:#6A1B9A,stroke-width:2px,color:#3E1450
+  classDef con fill:#C8E6C9,stroke:#2E7D32,stroke-width:2px,color:#1B4D1F
+  classDef db fill:#CFD8DC,stroke:#455A64,stroke-width:2px,color:#263238
+  classDef ext fill:#FFF9C4,stroke:#F9A825,stroke-width:2px,color:#5A4300
+
+  subgraph FE["Frontend (Next.js App Router, React)"]
+    direction LR
+    SC["Server components: membaca data lewat lapisan sync"]:::ui
+    CC["Client components: memanggil route handler atau server action"]:::ui
+  end
+  subgraph API["Lapisan API tipis (src/app/api, server actions)"]
+    RH["Route handlers: validasi Zod, cek sesi dan peran, panggil sync atau aksi concept"]:::api
+  end
+  AUTH["Auth.js: sesi dan peran (Authentication)"]:::api
+  subgraph SY["Lapisan sync (src/syncs), satu sync satu fungsi"]
+    SYN["S1 sampai S28: satu-satunya tempat concept digabung"]:::sync
+  end
+  CO["Modul concept (src/concepts), tidak saling impor<br/>Order, Product, Cart, Review, Community,<br/>Promotion, Preference, SellerVerification"]:::con
+  DB[("PostgreSQL lewat Prisma<br/>19 tabel, migrasi di repo")]:::db
+  MAIL["Layanan email: tautan verifikasi"]:::ext
+  CRON["Penjadwal: akhiri promosi kedaluwarsa"]:::ext
+  HOST["Vercel + Neon atau Supabase, deploy dari main"]:::ext
+
+  SC -->|"baca"| SYN
+  CC -->|"HTTP"| RH
+  RH --> AUTH
+  RH --> SYN
+  RH -->|"aksi tunggal"| CO
+  SYN -->|"gabungkan concept"| CO
+  AUTH --> DB
+  CO --> DB
+  AUTH --> MAIL
+  CRON --> RH
+  FE -.-> HOST
+  style FE fill:#EEF5FF,stroke:#1565C0
+  style API fill:#FFF6EA,stroke:#EF6C00
+  style SY fill:#F8EEFB,stroke:#6A1B9A

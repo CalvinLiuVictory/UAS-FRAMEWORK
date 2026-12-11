@@ -1,0 +1,1908 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Beli-O API",
+    "version": "1.0.0",
+    "description": "Dihasilkan dari docs/api-table.md oleh scripts/gen-docs.py. Format error: {error:{code,message,details}}."
+  },
+  "servers": [
+    {
+      "url": "https://beli-o.vercel.app"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "authjs.session-token"
+      }
+    }
+  },
+  "paths": {
+    "/api/account": {
+      "delete": {
+        "summary": "Hapus akun sendiri",
+        "description": "Peran: B S A. Terlacak ke: Authentication.deleteAccount, S23–S28",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 409 masih ada pesanan aktif; 401 password salah"
+          },
+          "401": {
+            "description": "204; 409 masih ada pesanan aktif; 401 password salah"
+          },
+          "409": {
+            "description": "204; 409 masih ada pesanan aktif; 401 password salah"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Profil akun sendiri (nama, email, peran)",
+        "description": "Peran: B S A. Terlacak ke: Authentication.profile",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {id, name, email, role}; 401"
+          },
+          "401": {
+            "description": "200 {id, name, email, role}; 401"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Ubah nama akun",
+        "description": "Peran: B S A. Terlacak ke: Authentication.updateProfile",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 profil baru; 400 nama kosong atau terlalu panjang"
+          },
+          "400": {
+            "description": "200 profil baru; 400 nama kosong atau terlalu panjang"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "name (1–80 karakter)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "summary": "Ubah password",
+        "description": "Peran: B S A. Terlacak ke: Authentication.changePassword",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 400 password baru pendek atau sama dengan yang lama; 401 password saat ini salah; 429"
+          },
+          "400": {
+            "description": "204; 400 password baru pendek atau sama dengan yang lama; 401 password saat ini salah; 429"
+          },
+          "401": {
+            "description": "204; 400 password baru pendek atau sama dengan yang lama; 401 password saat ini salah; 429"
+          },
+          "429": {
+            "description": "204; 400 password baru pendek atau sama dengan yang lama; 401 password saat ini salah; 429"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "currentPassword, newPassword (min. 8)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/communities": {
+      "post": {
+        "summary": "Buat komunitas dan domainnya",
+        "description": "Peran: A. Terlacak ke: Community.create, Community.addDomain",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "name, location, emailDomains",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/handover-points": {
+      "post": {
+        "summary": "Tambah titik temu",
+        "description": "Peran: A. Terlacak ke: Order.addHandoverPoint",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "201": {
+            "description": "201"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "name, description, communityId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/handover-points/:id": {
+      "patch": {
+        "summary": "Aktifkan atau nonaktifkan",
+        "description": "Peran: A. Terlacak ke: Order.setHandoverPointActive",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "isActive",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/products/:id/takedown": {
+      "post": {
+        "summary": "Turunkan produk dan akhiri promosinya",
+        "description": "Peran: A. Terlacak ke: Product.takeDown, S19, S20",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 400 alasan kosong; 409 sudah diturunkan"
+          },
+          "400": {
+            "description": "200; 400 alasan kosong; 409 sudah diturunkan"
+          },
+          "409": {
+            "description": "200; 400 alasan kosong; 409 sudah diturunkan"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "reason",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/promotion-settings": {
+      "patch": {
+        "summary": "Atur porsi dan total slot",
+        "description": "Peran: A. Terlacak ke: Promotion.setSmallSellerShare, Promotion.setTotalSlots, S21",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "100": {
+            "description": "200; 400 di luar 0–100"
+          },
+          "200": {
+            "description": "200; 400 di luar 0–100"
+          },
+          "400": {
+            "description": "200; 400 di luar 0–100"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "smallSellerSharePercent?, totalSlots?",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Pengaturan total slot dan porsi penjual kecil",
+        "description": "Peran: A. Terlacak ke: Promotion.getSetting",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/reports/orders": {
+      "get": {
+        "summary": "Ringkasan pesanan pada periode",
+        "description": "Peran: A. Terlacak ke: Order.summary, S29",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 400 from > to"
+          },
+          "400": {
+            "description": "200; 400 from > to"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "from, to",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/reviews/:id": {
+      "delete": {
+        "summary": "Hapus review",
+        "description": "Peran: A. Terlacak ke: Review.remove",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 404"
+          },
+          "404": {
+            "description": "204; 404"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/verifications": {
+      "get": {
+        "summary": "Daftar pengajuan dengan nama dan email penjual",
+        "description": "Peran: A. Terlacak ke: SellerVerification.list, Authentication.profile",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "status, email",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/verifications/:id/approve": {
+      "post": {
+        "summary": "Setujui",
+        "description": "Peran: A. Terlacak ke: SellerVerification.approve, S17",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan PENDING"
+          },
+          "409": {
+            "description": "200; 409 bukan PENDING"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/admin/verifications/:id/reject": {
+      "post": {
+        "summary": "Tolak dengan alasan",
+        "description": "Peran: A. Terlacak ke: SellerVerification.reject, S18",
+        "x-roles": [
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 400 alasan kosong; 409"
+          },
+          "400": {
+            "description": "200; 400 alasan kosong; 409"
+          },
+          "409": {
+            "description": "200; 400 alasan kosong; 409"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "reason",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/auth/auth/{nextauth}`": {
+      "post": {
+        "summary": "Logout",
+        "description": "Peran: B S A. Terlacak ke: Authentication.logout",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "parameters": [
+          {
+            "name": "nextauth",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Daftar akun, kirim tautan verifikasi",
+        "description": "Peran: V. Terlacak ke: Authentication.register, S1",
+        "x-roles": [
+          "V"
+        ],
+        "responses": {
+          "201": {
+            "description": "201 {user}; 409 email dipakai"
+          },
+          "409": {
+            "description": "201 {user}; 409 email dipakai"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "requestBody": {
+          "description": "name, email, password, role (BUYER atau SELLER)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/verify": {
+      "get": {
+        "summary": "Verifikasi email, gabung komunitas bila domain cocok",
+        "description": "Peran: V. Terlacak ke: Authentication.verifyEmail, S2",
+        "x-roles": [
+          "V"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 lalu redirect ke Login dengan banner; 400 token tidak valid atau kedaluwarsa"
+          },
+          "400": {
+            "description": "200 lalu redirect ke Login dengan banner; 400 token tidak valid atau kedaluwarsa"
+          }
+        },
+        "requestBody": {
+          "description": "query token",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart": {
+      "get": {
+        "summary": "Lihat keranjang",
+        "description": "Peran: B. Terlacak ke: Cart.summary",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {items}"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Kosongkan keranjang",
+        "description": "Peran: B. Terlacak ke: Cart.clear",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "204": {
+            "description": "204"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/cart/items": {
+      "post": {
+        "summary": "Tambah ke keranjang",
+        "description": "Peran: B. Terlacak ke: Cart.addItem, S6, S7",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "201": {
+            "description": "201; 409 stok tidak cukup; 401"
+          },
+          "401": {
+            "description": "201; 409 stok tidak cukup; 401"
+          },
+          "409": {
+            "description": "201; 409 stok tidak cukup; 401"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "itemId, quantity",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/cart/items/:id": {
+      "patch": {
+        "summary": "Ubah jumlah",
+        "description": "Peran: B*. Terlacak ke: Cart.updateQuantity",
+        "x-roles": [
+          "B*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 400; 404"
+          },
+          "400": {
+            "description": "200; 400; 404"
+          },
+          "404": {
+            "description": "200; 400; 404"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "quantity",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Hapus satu item",
+        "description": "Peran: B*. Terlacak ke: Cart.removeItem",
+        "x-roles": [
+          "B*"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 404"
+          },
+          "404": {
+            "description": "204; 404"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "summary": "Daftar kategori untuk filter dan form",
+        "description": "Peran: V B S A. Terlacak ke: (baca kategori Product)",
+        "x-roles": [
+          "V",
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/communities/:id/leave": {
+      "post": {
+        "summary": "Keluar dari komunitas",
+        "description": "Peran: B S A. Terlacak ke: Community.leave",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 404 bukan anggota"
+          },
+          "404": {
+            "description": "204; 404 bukan anggota"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/communities/me": {
+      "get": {
+        "summary": "Komunitas yang saya ikuti",
+        "description": "Peran: B S A. Terlacak ke: Community.communityOf",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/cron/expire-promotions": {
+      "post, get": {
+        "summary": "Akhiri promosi kedaluwarsa (terjadwal). GET dipakai Vercel Cron",
+        "description": "Peran: sistem. Terlacak ke: Promotion.expireDue",
+        "x-roles": [
+          "sistem"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {expired}"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "header x-cron-secret atau Authorization: Bearer <CRON_SECRET>",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/handover-points": {
+      "get": {
+        "summary": "Titik temu komunitas saya",
+        "description": "Peran: B. Terlacak ke: Order.listHandoverPoints, S9",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "summary": "Buat pesanan, satu per penjual",
+        "description": "Peran: B. Terlacak ke: Order.place, S10, S11, S12",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "201": {
+            "description": "201 {orderIds}; 409 stok kurang atau titik temu tidak aktif"
+          },
+          "409": {
+            "description": "201 {orderIds}; 409 stok kurang atau titik temu tidak aktif"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "handoverType, handoverPointId?, address?, note?, paymentMethod",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Daftar pesanan milik sendiri",
+        "description": "Peran: B S. Terlacak ke: Order.list",
+        "x-roles": [
+          "B",
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "status, page",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/:id": {
+      "get": {
+        "summary": "Detail pesanan",
+        "description": "Peran: B* S*. Terlacak ke: Order.get",
+        "x-roles": [
+          "B*",
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 404"
+          },
+          "404": {
+            "description": "200; 404"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/:id/accept": {
+      "post": {
+        "summary": "Penjual menerima",
+        "description": "Peran: S*. Terlacak ke: Order.accept",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan PENDING"
+          },
+          "409": {
+            "description": "200; 409 bukan PENDING"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/:id/cancel": {
+      "post": {
+        "summary": "Batalkan dan kembalikan stok",
+        "description": "Peran: B* S*. Terlacak ke: Order.cancel, S13",
+        "x-roles": [
+          "B*",
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan PENDING atau ACCEPTED"
+          },
+          "409": {
+            "description": "200; 409 bukan PENDING atau ACCEPTED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/:id/ready": {
+      "post": {
+        "summary": "Siap diambil",
+        "description": "Peran: S*. Terlacak ke: Order.markReady",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan ACCEPTED"
+          },
+          "409": {
+            "description": "200; 409 bukan ACCEPTED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/:id/received": {
+      "post": {
+        "summary": "Pembeli menandai diterima",
+        "description": "Peran: B*. Terlacak ke: Order.markReceived",
+        "x-roles": [
+          "B*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan READY"
+          },
+          "409": {
+            "description": "200; 409 bukan READY"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/orders/quote": {
+      "post": {
+        "summary": "Rincian biaya dari keranjang",
+        "description": "Peran: B. Terlacak ke: Order.quote, S8",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {subtotalIdr, serviceFeeIdr, deliveryFeeIdr, totalIdr}; 409 keranjang kosong"
+          },
+          "409": {
+            "description": "200 {subtotalIdr, serviceFeeIdr, deliveryFeeIdr, totalIdr}; 409 keranjang kosong"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "handoverType, handoverPointId?",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/preferences/me": {
+      "get": {
+        "summary": "Lihat preferensi sendiri",
+        "description": "Peran: B S A. Terlacak ke: Preference.get",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Ubah persetujuan atau notifikasi",
+        "description": "Peran: B S A. Terlacak ke: Preference.setPersonalization, Preference.setNotificationFrequency",
+        "x-roles": [
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 400"
+          },
+          "400": {
+            "description": "200; 400"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "personalizationEnabled?, promoNotificationFrequency?",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/products": {
+      "get": {
+        "summary": "Cari, saring, halaman produk, dengan label Promosi",
+        "description": "Peran: V B S A. Terlacak ke: Product.listSearchFilter, S3, S4, S5",
+        "x-roles": [
+          "V",
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 daftar berhalaman; 401 bila community=true tanpa login"
+          },
+          "401": {
+            "description": "200 daftar berhalaman; 401 bila community=true tanpa login"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "q, categoryId, minPriceIdr, maxPriceIdr, community (true), verified (true), page, pageSize (1–50)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Buat produk",
+        "description": "Peran: S. Terlacak ke: Product.create",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "201": {
+            "description": "201 {id}; 400"
+          },
+          "400": {
+            "description": "201 {id}; 400"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "title, description, priceIdr, stock, imageUrl, categoryIds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/products/:id": {
+      "get": {
+        "summary": "Detail produk dan kategorinya",
+        "description": "Peran: V B S A. Terlacak ke: Product.get",
+        "x-roles": [
+          "V",
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {product}; 404"
+          },
+          "404": {
+            "description": "200 {product}; 404"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Ubah produk",
+        "description": "Peran: S*. Terlacak ke: Product.update, S15",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 403 bukan pemilik; 409 sudah diturunkan"
+          },
+          "403": {
+            "description": "200; 403 bukan pemilik; 409 sudah diturunkan"
+          },
+          "409": {
+            "description": "200; 403 bukan pemilik; 409 sudah diturunkan"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "requestBody": {
+          "description": "field seperti create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/products/:id/archive": {
+      "post": {
+        "summary": "Arsipkan produk",
+        "description": "Peran: S*. Terlacak ke: Product.archive, S15",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan ACTIVE"
+          },
+          "409": {
+            "description": "200; 409 bukan ACTIVE"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/products/:id/reviews": {
+      "get": {
+        "summary": "Daftar review produk",
+        "description": "Peran: V B S A. Terlacak ke: Review.list",
+        "x-roles": [
+          "V",
+          "B",
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/products/:id/unarchive": {
+      "post": {
+        "summary": "Aktifkan kembali",
+        "description": "Peran: S*. Terlacak ke: Product.unarchive, S15",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan ARCHIVED"
+          },
+          "409": {
+            "description": "200; 409 bukan ARCHIVED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/promotions": {
+      "post": {
+        "summary": "Ajukan promosi",
+        "description": "Peran: S*. Terlacak ke: Promotion.apply, S16",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "201": {
+            "description": "201; 409 slot habis atau sudah dipromosikan; 403 bukan produk sendiri"
+          },
+          "403": {
+            "description": "201; 409 slot habis atau sudah dipromosikan; 403 bukan produk sendiri"
+          },
+          "409": {
+            "description": "201; 409 slot habis atau sudah dipromosikan; 403 bukan produk sendiri"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "requestBody": {
+          "description": "listingId, durationDays",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "Promosi milik penjual dan pengaturan slot",
+        "description": "Peran: S. Terlacak ke: Promotion.listBySeller, Promotion.getSetting",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {items, setting}"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/promotions/:id": {
+      "delete": {
+        "summary": "Batalkan promosi",
+        "description": "Peran: S*. Terlacak ke: Promotion.cancel",
+        "x-roles": [
+          "S*"
+        ],
+        "responses": {
+          "200": {
+            "description": "200; 409 bukan ACTIVE"
+          },
+          "409": {
+            "description": "200; 409 bukan ACTIVE"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/recommendations": {
+      "get": {
+        "summary": "Rekomendasi bila personalisasi aktif",
+        "description": "Peran: B. Terlacak ke: S22",
+        "x-roles": [
+          "B"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 daftar (kosong bila nonaktif)"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/reviews": {
+      "post": {
+        "summary": "Tulis review",
+        "description": "Peran: B*. Terlacak ke: Review.add, S14",
+        "x-roles": [
+          "B*"
+        ],
+        "responses": {
+          "201": {
+            "description": "201; 403 belum diterima; 409 sudah direview"
+          },
+          "403": {
+            "description": "201; 403 belum diterima; 409 sudah direview"
+          },
+          "409": {
+            "description": "201; 403 belum diterima; 409 sudah direview"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "requestBody": {
+          "description": "orderItemId, productId, rating (1–5), comment",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/reviews/:id/reply": {
+      "post": {
+        "summary": "Penjual membalas ulasan produknya",
+        "description": "Peran: S. Terlacak ke: Review.reply, S32",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "204": {
+            "description": "204; 400 kosong atau terlalu panjang; 403 bukan produk miliknya; 404; 429"
+          },
+          "400": {
+            "description": "204; 400 kosong atau terlalu panjang; 403 bukan produk miliknya; 404; 429"
+          },
+          "403": {
+            "description": "204; 400 kosong atau terlalu panjang; 403 bukan produk miliknya; 404; 429"
+          },
+          "404": {
+            "description": "204; 400 kosong atau terlalu panjang; 403 bukan produk miliknya; 404; 429"
+          },
+          "429": {
+            "description": "204; 400 kosong atau terlalu panjang; 403 bukan produk miliknya; 404; 429"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "requestBody": {
+          "description": "text (1–500)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/seller/products": {
+      "get": {
+        "summary": "Daftar produk sendiri",
+        "description": "Peran: S. Terlacak ke: Product.listBySeller",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "status",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/seller/reviews": {
+      "get": {
+        "summary": "Ulasan atas produk milik penjual (dengan balasan)",
+        "description": "Peran: S. Terlacak ke: Review.listByProducts, S31",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 daftar; 403 bukan penjual"
+          },
+          "403": {
+            "description": "200 daftar; 403 bukan penjual"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/seller/stats": {
+      "get": {
+        "summary": "Penghasilan, pesanan berjalan, rating toko dan rating per produk",
+        "description": "Peran: S. Terlacak ke: Order.sellerSummary, Product.listBySeller, Review.ratingSummary, S30",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {completedOrders, earnedIdr, last30DaysIdr, openOrders, pendingIdr, rating, products[]}; 403 bukan penjual"
+          },
+          "403": {
+            "description": "200 {completedOrders, earnedIdr, last30DaysIdr, openOrders, pendingIdr, rating, products[]}; 403 bukan penjual"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/verifications": {
+      "post": {
+        "summary": "Ajukan verifikasi dengan foto KTP (5 per menit)",
+        "description": "Peran: S. Terlacak ke: SellerVerification.uploadDocument, submit",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "201": {
+            "description": "201; 400 bukan gambar atau terlalu besar; 409 sudah PENDING atau APPROVED; 429"
+          },
+          "400": {
+            "description": "201; 400 bukan gambar atau terlalu besar; 409 sudah PENDING atau APPROVED; 429"
+          },
+          "409": {
+            "description": "201; 400 bukan gambar atau terlalu besar; 409 sudah PENDING atau APPROVED; 429"
+          },
+          "429": {
+            "description": "201; 400 bukan gambar atau terlalu besar; 409 sudah PENDING atau APPROVED; 429"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "requestBody": {
+          "description": "multipart file (JPG/PNG/WebP, maks. 4 MB)",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/verifications/documents/:id": {
+      "get": {
+        "summary": "Foto KTP (hanya admin dan pemilik)",
+        "description": "Peran: S A. Terlacak ke: SellerVerification.document",
+        "x-roles": [
+          "S",
+          "A"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 gambar; 401; 403 pembeli; 404 bukan pemilik"
+          },
+          "401": {
+            "description": "200 gambar; 401; 403 pembeli; 404 bukan pemilik"
+          },
+          "403": {
+            "description": "200 gambar; 401; 403 pembeli; 404 bukan pemilik"
+          },
+          "404": {
+            "description": "200 gambar; 401; 403 pembeli; 404 bukan pemilik"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/verifications/me": {
+      "get": {
+        "summary": "Status verifikasi sendiri",
+        "description": "Peran: S. Terlacak ke: SellerVerification.status",
+        "x-roles": [
+          "S"
+        ],
+        "responses": {
+          "200": {
+            "description": "200 {status}"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "description": "FORBIDDEN"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    }
+  }
+}

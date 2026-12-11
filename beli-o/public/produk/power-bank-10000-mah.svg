@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="Power bank 10000 mAh">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient></defs>
+<rect width="600" height="450" fill="url(#g)"/>
+<circle cx="300" cy="170" r="92" fill="#ffffff" fill-opacity="0.65"/>
+<text x="300" y="203" text-anchor="middle" font-size="96" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif">🔋</text>
+<text text-anchor="middle" font-size="34" font-weight="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" fill="#1e3a8a"><tspan x="300" y="308">Power bank 10000</tspan><tspan x="300" y="352">mAh</tspan></text>
+<text x="300" y="425" text-anchor="middle" font-size="20" font-family="Segoe UI,Helvetica,Arial,sans-serif" fill="#1e3a8a" fill-opacity="0.7">Elektronik</text>
+</svg>

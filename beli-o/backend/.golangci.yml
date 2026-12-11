@@ -1,0 +1,31 @@
+version: "2"
+linters:
+  default: standard
+  enable: [depguard, gosec, errcheck, govet, staticcheck]
+  settings:
+    depguard:
+      rules:
+        # C2: satu concept tidak boleh mengimpor concept lain, syncs, api, atau integrations.
+        concepts-isolated:
+          files: ["**/internal/concepts/**"]
+          deny:
+            - pkg: belio/internal/syncs
+              desc: concept tidak boleh mengimpor syncs
+            - pkg: belio/internal/api
+              desc: concept tidak boleh mengimpor api
+            - pkg: belio/internal/integrations
+              desc: concept tidak boleh mengimpor integrations
+        # Concept A tidak boleh mengimpor concept B (tiap paket concept hanya boleh dirinya sendiri).
+        no-cross-concept:
+          files: ["**/internal/concepts/authentication/**", "**/internal/concepts/cart/**", "**/internal/concepts/order/**", "**/internal/concepts/product/**", "**/internal/concepts/community/**", "**/internal/concepts/notification/**", "**/internal/concepts/promotion/**", "**/internal/concepts/review/**", "**/internal/concepts/sellerverification/**"]
+          deny:
+            - pkg: belio/internal/concepts
+              desc: concept tidak boleh mengimpor concept lain (simpan ID saja)
+        # C2: handler API tidak boleh memakai database langsung.
+        api-no-db:
+          files: ["**/internal/api/**"]
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: handler tidak boleh query database langsung
+            - pkg: belio/internal/db
+              desc: handler memanggil sync atau aksi concept, bukan database

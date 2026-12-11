@@ -1,0 +1,5 @@
+1. Ekstrak zip ini di akar repo (folder yang berisi package.json), timpa berkas yang sama.
+2. npm install   (menambah paket qrcode)
+3. npx prisma generate
+4. npx prisma migrate deploy   (membuat tabel Notification dan kolom paymentStatus)
+5. npm run dev, uji. Lalu git add -A, commit, push ke GitHub (Vercel deploy otomatis; migrasi jalan saat build).
